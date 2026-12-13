@@ -1,11 +1,12 @@
 {
   "name": "kweb-casheir",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "kweb-casheir",
   "main": "main.js",
   "author": "kweb",
   "license": "UNLICENSED",
-  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis --x64 --publish never" },
+  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis --x64 --publish always" },
+  "dependencies": { "electron-updater": "6.3.9" },
   "devDependencies": { "electron": "33.2.1", "electron-builder": "25.1.8" },
   "build": {
     "appId": "com.kashir.cashier",

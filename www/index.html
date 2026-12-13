@@ -50,10 +50,13 @@ v.srcObject=st;await v.play();const ds=(await navigator.mediaDevices.enumerateDe
 sel.innerHTML=ds.map((d,k)=>`<option value="${esc(d.deviceId)}" ${d.deviceId===cur?'selected':''}>${esc(d.label||'کامێرا '+(k+1))}</option>`).join('');sel.hidden=!ds.length;msg(ds.length+' کامێرا دۆزرایەوە. بارکۆدەکە بخە بەردەم کامێرا');if(!run){run=true;loop()}}
 catch(e){const n=e.name;msg(n==='NotFoundError'||n==='DevicesNotFoundError'?'هیچ کامێرایەک نەدۆزرایەوە.':n==='NotAllowedError'||n==='SecurityError'?'ڕێگەپێدانی کامێرا نییە. لە وێبگەڕەکە ڕێگە بدە (ئایکۆنی قفڵ لە ناونیشان). ('+n+')':n==='NotReadableError'?'کامێرا لەلایەن ئەپێکی تر بەکاردێت ('+n+')':'کامێرا کار ناکات ('+n+')')}};
 sel.onchange=()=>start(sel.value);start()}
+let AC=null;
+function beep(ok){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime,tone=(f,st,d,ty,v)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(0.0001,t+st);g.gain.linearRampToValueAtTime(v,t+st+.01);g.gain.exponentialRampToValueAtTime(.0001,t+st+d);o.connect(g);g.connect(AC.destination);o.start(t+st);o.stop(t+st+d+.02)};
+if(ok){tone(1320,0,.12,'sine',.35);tone(1760,.09,.18,'sine',.3)}else{tone(220,0,.18,'square',.2);tone(165,.2,.3,'square',.2)}}catch(_){}}
 function scanCode(c){c=(c||'').trim();if(!c)return;
-if(pg==='add'&&$('#b')){$('#b').value=c;closeDock();return toast('✓ '+c)}
-if(pg==='find'&&$('#q')){$('#q').value=c;q=c;return res()}
-const p=P.find(x=>x.code===c);if(!p)note=`<div class="card low big">بارکۆدی ${esc(c)} نەدۆزرایەوە</div>`;else{note='';const l=cart.find(x=>x.id===p.id);if(l)l.qty++;else cart.unshift({id:p.id,qty:1});cs()}
+if(pg==='add'&&$('#b')){$('#b').value=c;closeDock();beep(true);return toast('✓ '+c)}
+if(pg==='find'&&$('#q')){$('#q').value=c;q=c;beep(P.some(x=>x.code===c));return res()}
+const p=P.find(x=>x.code===c);beep(!!p);if(!p)note=`<div class="card low big">بارکۆدی ${esc(c)} نەدۆزرایەوە</div>`;else{note='';const l=cart.find(x=>x.id===p.id);if(l)l.qty++;else cart.unshift({id:p.id,qty:1});cs()}
 if(pg==='scan'&&$('#o'))showCart();else toast(p?'✓ '+p.name:'نەدۆزرایەوە: '+c)}
 let dockS=null,dockStop=true;
 function closeDock(){dockStop=true;dockS&&dockS.getTracks().forEach(t=>t.stop());dockS=null;const d=$('#dock');d&&d.remove()}
@@ -148,8 +151,8 @@ $('#dn2').onclick=()=>debtModal([],false,()=>dlist());
 const si=$('#dsq');si.oninput=()=>{dq=si.value;dlist()};if(dq){si.focus();si.setSelectionRange(si.value.length,si.value.length)}
 document.querySelectorAll('[data-py]').forEach(b=>b.onclick=()=>{const x=D.find(y=>y.id==b.dataset.py);modal(`<h2>پارەدان</h2><p>${esc(x.name)} · ماوە: ${money(x.amount-x.paid)}</p><input id="pa" type="text" inputmode="decimal"><div class="act"><button class="btn" id="po">پاشەکەوتکردن</button><button class="btn g" id="pc">داخستن</button></div>`);$('#pc').onclick=closeM;$('#po').onclick=()=>{const a=+$('#pa').value;if(!(a>0))return alert('بڕێک بنووسە');x.paid=Math.min(x.amount,x.paid+a);sv('debts',D);closeM();dlist()}});
 document.querySelectorAll('[data-dd]').forEach(b=>b.onclick=async()=>{if(await conf('ئەم قەرزە بسڕدرێتەوە؟')){D=D.filter(x=>x.id!=b.dataset.dd);sv('debts',D);dlist()}})}
-function find(){$('#m').innerHTML=`<h2>گەڕان</h2><input id="q" placeholder="ناوی کاڵا یان بارکۆد بنووسە" autofocus value="${esc(q)}"><div id="o" style="margin-top:12px"></div>`;const i=$('#q');i.focus();
-i.oninput=()=>{q=i.value;res()};i.onkeydown=e=>{if(e.key==='Enter'){const x=P.find(p=>p.code&&p.code===i.value.trim());if(x){q=x.code;res([x]);i.select()}}};res()}
+function find(){$('#m').innerHTML=`<h2>گەڕان</h2><div class="row"><input id="q" placeholder="ناوی کاڵا یان بارکۆد بنووسە" autofocus value="${esc(q)}"><button class="btn" id="fc" style="flex:none">📷</button></div><div id="o" style="margin-top:12px"></div>`;const i=$('#q');i.focus();
+$('#fc').onclick=camDock;i.oninput=()=>{q=i.value;res()};i.onkeydown=e=>{if(e.key==='Enter'){const v=i.value.trim(),x=P.find(p=>p.code&&p.code===v);if(x){q=x.code;beep(true);res([x]);i.select()}else if(v&&!P.some(p=>p.name.toLowerCase().includes(v.toLowerCase())||(p.code||'').includes(v)))beep(false)}};res()}
 function res(f){const t=q.trim().toLowerCase(),l=f||(t?P.filter(p=>p.name.toLowerCase().includes(t)||(p.code||'').includes(t)):[]);$('#o').innerHTML=l.length?l.map(p=>item(p,true)).join(''):`<p style="color:var(--mu)">${t?'هیچ کاڵایەک نەدۆزرایەوە':'بارکۆد سکان بکە یان ناو بنووسە'}</p>`;bind()}
 function list(){$('#m').innerHTML=`<h2>هەموو کاڵاکان (${P.length})</h2>`+(P.map(p=>item(p,true)).join('')||'<p style="color:var(--mu)">هێشتا کاڵا نییە</p>');bind()}
 function form(){const p=P.find(x=>x.id==editId)||{};photo=p.photo||'';$('#m').innerHTML=`<h2>${p.id?'دەستکاری':'زیادکردنی کاڵا'}</h2><div class="card"><label>وێنە (ئارەزوومەندانە)</label><label class="pk" id="pk">${photo?`<img src="${esc(photo)}">`:'وێنە هەڵبژێرە'}<input type="file" accept="image/*" hidden id="f"></label>

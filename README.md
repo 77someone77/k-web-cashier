@@ -1,13 +1,12 @@
 # kweb-casheir (Windows .exe)
-Runs fully offline. Built with Electron on GitHub Actions (windows-latest).
+Runs fully offline. Built with Electron on GitHub Actions (windows-latest). Auto-updates from this repo's GitHub Releases.
 
-## Build
-1. Upload everything in this folder to a GitHub repo (create .github/workflows/build-exe.yml by hand if it does not upload).
-2. Actions tab > Build Cashier EXE > Run workflow.
-3. Download the Cashier-exe artifact, unzip, run kweb-casheir-Setup-x.x.x.exe.
-The installer is unsigned, so Windows SmartScreen may warn: More info > Run anyway.
+## Build / publish an update
+1. Change files (usually www/index.html) and RAISE "version" in package.json (for example 1.2.0 -> 1.2.1). Commit to main.
+2. Actions tab: wait for the green check. The workflow builds the exe AND creates a GitHub Release for the new version.
+3. Customers' apps find the release, download it, and offer to restart. Data is kept (%APPDATA%\Cashier).
+Keep this repo PUBLIC, or customers' apps cannot download updates.
+Always raise the version. Same version again = no update is offered.
 
-## Update
-1. Replace www/index.html (and any other changed file) in the repo, raise "version" in package.json, commit.
-2. Wait for the green build, download the new Setup exe and run it over the old app. Do not uninstall first.
-Data lives in %APPDATA%\Cashier and is kept on update.
+## First install / manual install
+Download the exe from the release (or the Cashier-exe artifact) and run it. SmartScreen: More info > Run anyway.
