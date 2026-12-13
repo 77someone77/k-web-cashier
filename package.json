@@ -1,0 +1,17 @@
+{
+  "name": "cashier-kurdish",
+  "version": "1.0.0",
+  "description": "Kashir cashier app",
+  "main": "main.js",
+  "author": "Cashier",
+  "license": "UNLICENSED",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis --x64 --publish never" },
+  "devDependencies": { "electron": "33.2.1", "electron-builder": "25.1.8" },
+  "build": {
+    "appId": "com.kashir.cashier",
+    "productName": "Cashier",
+    "files": ["main.js", "www/**/*"],
+    "win": { "icon": "build/icon.png", "target": "nsis" },
+    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "createStartMenuShortcut": true }
+  }
+}
